@@ -104,6 +104,8 @@ jobs:
     - name: Build susfs_guard_lkm.ko
       if: ${{ inputs.arch == 'arm64' }}
       run: |
+        set -e
+
         echo "=== Building susfs_guard_lkm.ko for KMI: ${{ inputs.kmi }} ==="
 
         if [ -z "$KDIR" ] || [ ! -f "$KDIR/Makefile" ]; then
@@ -113,6 +115,11 @@ jobs:
 
         cd "$GITHUB_WORKSPACE/kernel/susfs"
         make -k -C "$KDIR" M="$PWD" ARCH=arm64 CC=clang LLVM=1 LLVM_IAS=1 modules -j"$(nproc)"
+
+        if [ ! -f susfs_guard_lkm.ko ]; then
+          echo "::error::susfs_guard_lkm.ko was not generated"
+          exit 1
+        fi
 
         OUT_DIR=/github/workspace/out/aarch64
         mkdir -p "$OUT_DIR"
